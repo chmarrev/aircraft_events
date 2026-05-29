@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ch-aviation Aircraft Events Dataset</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --dark-red: #96281B;
+    --near-black: #111214;
+    --dark: #1A1C20;
+    --mid: #252830;
+    --border: #2E3138;
+    --text-muted: #6B7280;
+    --text-light: #9CA3AF;
+    --white: #F4F5F7;
+    --accent-line: rgba(192,57,43,0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--near-black);
+    font-family: 'Barlow', sans-serif;
+    color: var(--white);
+    width: 900px;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--dark);
+    border-bottom: 3px solid var(--red);
+    padding: 40px 48px 36px;
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,57,43,0.12) 0%, transparent 70%);
+  }
+  .logo-box {
+    background: var(--red);
+    width: 52px; height: 52px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 22px;
+    color: white; flex-shrink: 0; margin-top: 4px;
+  }
+  .header-text { flex: 1; }
+  .header-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); margin-bottom: 6px;
+  }
+  .header-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px; font-weight: 900;
+    line-height: 1; color: var(--white);
+    text-transform: uppercase; letter-spacing: -0.5px;
+  }
+  .header-title span { color: var(--red); }
+  .header-sub {
+    font-size: 14px; font-weight: 300;
+    color: var(--text-light); margin-top: 10px;
+    line-height: 1.5; max-width: 520px;
+  }
+  .header-badge {
+    background: rgba(192,57,43,0.15);
+    border: 1px solid var(--red);
+    color: var(--red);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 3px;
+    align-self: flex-start; margin-top: 6px; white-space: nowrap;
+  }
+
+  /* ── LIFECYCLE TIMELINE ── */
+  .section { padding: 36px 48px; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  .timeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    position: relative;
+  }
+  .timeline-step {
+    flex: 1;
+    position: relative;
+    text-align: center;
+  }
+  .timeline-connector {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    right: -50%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--red), rgba(192,57,43,0.3));
+    z-index: 0;
+  }
+  .timeline-step:last-child .timeline-connector { display: none; }
+  .tl-dot {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--mid);
+    border: 2px solid var(--red);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 18px; position: relative; z-index: 1;
+  }
+  .timeline-step:first-child .tl-dot { background: rgba(192,57,43,0.2); }
+  .timeline-step:last-child .tl-dot { background: rgba(192,57,43,0.2); border-style: dashed; }
+  .tl-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--white); margin-bottom: 4px;
+  }
+  .tl-sub {
+    font-size: 10px; color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* ── EVENTS GRID ── */
+  .events-section { padding: 0 48px 36px; }
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .event-card {
+    background: var(--dark);
+    border-top: 2px solid transparent;
+    padding: 18px 16px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .event-card:hover { border-top-color: var(--red); }
+  .event-card.active { border-top-color: var(--red); }
+  .event-icon {
+    font-size: 22px; margin-bottom: 10px; display: block;
+  }
+  .event-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--white); margin-bottom: 6px;
+  }
+  .event-desc {
+    font-size: 11px; color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .event-tag {
+    display: inline-block;
+    margin-top: 8px;
+    background: rgba(192,57,43,0.1);
+    border: 1px solid rgba(192,57,43,0.25);
+    color: #E57368;
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 2px;
+  }
+
+  /* ── TWO-COL FEATURES ── */
+  .features-row {
+    padding: 0 48px 36px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .feature-card {
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    padding: 20px 22px;
+  }
+  .feature-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--white); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .feature-title .fi { font-size: 16px; }
+  .feature-body {
+    font-size: 12px; color: var(--text-light);
+    line-height: 1.6;
+  }
+  .feature-body strong { color: var(--white); font-weight: 500; }
+
+  /* ── INTRA-GROUP CALLOUT ── */
+  .callout {
+    margin: 0 48px 36px;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    padding: 24px 28px;
+    display: flex; gap: 20px; align-items: flex-start;
+    position: relative; overflow: hidden;
+  }
+  .callout::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--red), var(--dark-red));
+  }
+  .callout-icon {
+    font-size: 32px; flex-shrink: 0; padding-top: 2px;
+  }
+  .callout-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--white); margin-bottom: 6px;
+  }
+  .callout-title span { color: var(--red); }
+  .callout-text {
+    font-size: 12px; color: var(--text-light);
+    line-height: 1.6;
+  }
+  .callout-text strong { color: var(--white); }
+
+  /* ── SAMPLE OPERATORS ── */
+  .sample-section {
+    padding: 0 48px 36px;
+  }
+  .ops-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .op-chip {
+    background: var(--mid);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-light);
+    border-radius: 3px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .op-chip .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--red); flex-shrink: 0;
+  }
+  .op-types {
+    display: flex; gap: 16px; margin-top: 12px;
+  }
+  .op-type-badge {
+    font-size: 10px; color: var(--text-muted);
+    display: flex; align-items: center; gap-5px;
+  }
+  .op-type-badge::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border: 1px solid var(--text-muted);
+    border-radius: 2px; margin-right: 5px;
+  }
+
+  /* ── DELIVERY ── */
+  .delivery-section {
+    padding: 0 48px 36px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .delivery-card {
+    background: var(--dark);
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .delivery-icon-box {
+    width: 40px; height: 40px;
+    background: rgba(192,57,43,0.1);
+    border: 1px solid rgba(192,57,43,0.3);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .delivery-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--white);
+  }
+  .delivery-detail {
+    font-size: 11px; color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    padding: 20px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-left {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .footer-left span { color: var(--red); }
+  .footer-right {
+    font-size: 11px; color: var(--text-muted);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 48px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-box">CH</div>
+  <div class="header-text">
+    <div class="header-eyebrow">New Dataset Launch</div>
+    <div class="header-title">Aircraft <span>Events</span><br>Dataset</div>
+    <div class="header-sub">The most comprehensive, event-by-event record of commercial aviation and business jet activity — from first delivery to final scrapping.</div>
+  </div>
+  <div class="header-badge">✦ Now Live</div>
+</div>
+
+<!-- LIFECYCLE TIMELINE -->
+<div class="section">
+  <div class="section-label">Aircraft Lifecycle</div>
+  <div class="timeline">
+    <div class="timeline-step">
+      <div class="timeline-connector"></div>
+      <div class="tl-dot">🏭</div>
+      <div class="tl-label">Delivery</div>
+      <div class="tl-sub">First operator induction</div>
+    </div>
+    <div class="timeline-step">
+      <div class="timeline-connector"></div>
+      <div class="tl-dot">🔄</div>
+      <div class="tl-label">Transitions</div>
+      <div class="tl-sub">Operator changes & re-deliveries</div>
+    </div>
+    <div class="timeline-step">
+      <div class="timeline-connector"></div>
+      <div class="tl-dot">🔧</div>
+      <div class="tl-label">Conversion</div>
+      <div class="tl-sub">Variant & config changes</div>
+    </div>
+    <div class="timeline-step">
+      <div class="timeline-connector"></div>
+      <div class="tl-dot">📋</div>
+      <div class="tl-label">Reg Changes</div>
+      <div class="tl-sub">In-service & storage</div>
+    </div>
+    <div class="timeline-step">
+      <div class="tl-dot">💀</div>
+      <div class="tl-label">Retirement</div>
+      <div class="tl-sub">Permanent exit or scrapping</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- EVENTS GRID -->
+<div class="events-section" style="padding-top:32px;">
+  <div class="section-label" style="padding: 0 0 20px 0;">7 Event Types Tracked</div>
+  <div class="events-grid">
+    <div class="event-card active">
+      <span class="event-icon">✈️</span>
+      <div class="event-name">Deliveries</div>
+      <div class="event-desc">Delivery operator & exact date recorded</div>
+      <div class="event-tag">Entry Event</div>
+    </div>
+    <div class="event-card">
+      <span class="event-icon">🚪</span>
+      <div class="event-name">Operator Retirements</div>
+      <div class="event-desc">Retiring operator + next operator where known</div>
+      <div class="event-tag">Transition</div>
+    </div>
+    <div class="event-card">
+      <span class="event-icon">🔁</span>
+      <div class="event-name">Re-Deliveries</div>
+      <div class="event-desc">Incoming operator & previous operator linked</div>
+      <div class="event-tag">Transition</div>
+    </div>
+    <div class="event-card">
+      <span class="event-icon">🔧</span>
+      <div class="event-name">Conversions</div>
+      <div class="event-desc">Previous & new variant, with operator context</div>
+      <div class="event-tag">Config Change</div>
+    </div>
+    <div class="event-card">
+      <span class="event-icon">📋</span>
+      <div class="event-name">Reg Changes</div>
+      <div class="event-desc">Changes in-service or while in storage</div>
+      <div class="event-tag">Administrative</div>
+    </div>
+    <div class="event-card">
+      <span class="event-icon">🔒</span>
+      <div class="event-name">Permanent Retirements</div>
+      <div class="event-desc">Aircraft taken out of service, previous operator noted</div>
+      <div class="event-tag">Exit Event</div>
+    </div>
+    <div class="event-card">
+      <span class="event-icon">🔩</span>
+      <div class="event-name">Scrappings & Part-Outs</div>
+      <div class="event-desc">End-of-life event with previous operator recorded</div>
+      <div class="event-tag">End of Life</div>
+    </div>
+    <div class="event-card" style="background: rgba(192,57,43,0.04); border: 1px dashed rgba(192,57,43,0.3); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+      <span class="event-icon">🔍</span>
+      <div class="event-name" style="font-size:11px; color: var(--text-muted);">Full Aircraft<br>History</div>
+      <div class="event-desc" style="margin-top:4px;">Every event in one structured feed</div>
+    </div>
+  </div>
+</div>
+
+<!-- INTRA-GROUP FLAG -->
+<div class="callout">
+  <div class="callout-icon">🏷️</div>
+  <div>
+    <div class="callout-title">Intra-Group <span>Transaction Flag</span></div>
+    <div class="callout-text">
+      Not all aircraft transitions are open-market activity. When an aircraft moves between <strong>subsidiaries or brands within the same airline group</strong>, that's fundamentally different from a free-market re-delivery. Our intra-group flag lets you <strong>include or exclude these events</strong> — giving you a cleaner picture of true market activity, or a complete operational picture when you need it.
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features-row">
+  <div class="feature-card">
+    <div class="feature-title"><span class="fi">📡</span> Delivery Methods</div>
+    <div class="feature-body">Updated <strong>weekly</strong> and delivered directly to your systems via <strong>Amazon Web Services</strong> or <strong>Snowflake</strong> — ready to plug into your existing data pipelines.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-title"><span class="fi">🎯</span> Use Cases</div>
+    <div class="feature-body"><strong>Market intelligence tools</strong> · <strong>Fleet analysis</strong> · <strong>Aircraft valuations</strong> · Follow any aircraft from first delivery to final scrapping in a single, structured feed.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-title"><span class="fi">🌐</span> Coverage</div>
+    <div class="feature-body">Covers the entire <strong>commercial aviation</strong> and <strong>business jet</strong> fleet globally — both segments in a single dataset with consistent event taxonomy.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-title"><span class="fi">🕐</span> Time-Stamped</div>
+    <div class="feature-body">Every event is <strong>precisely dated</strong> — enabling accurate timeline reconstruction, transition gap analysis, and operator tenure calculations.</div>
+  </div>
+</div>
+
+<!-- SAMPLE DATA -->
+<div class="sample-section">
+  <div class="section-label">Sample Dataset Operators</div>
+  <div class="ops-row">
+    <div class="op-chip"><span class="dot"></span>Swiss</div>
+    <div class="op-chip"><span class="dot"></span>Alaska Airlines</div>
+    <div class="op-chip"><span class="dot"></span>Horizon Air</div>
+    <div class="op-chip"><span class="dot"></span>ASL Airlines Ireland</div>
+    <div class="op-chip"><span class="dot"></span>Jet Aviation Business Jets</div>
+    <div class="op-chip"><span class="dot"></span>RVR Aviation</div>
+  </div>
+  <div class="op-types" style="margin-top:14px; gap:20px; display:flex;">
+    <span style="font-size:11px; color:var(--text-muted);">✦ Mainline Carriers &nbsp;·&nbsp; Regional Operators &nbsp;·&nbsp; Business Aviation</span>
+  </div>
+</div>
+
+<!-- VALUE SECTION -->
+<div style="padding: 0 48px 36px;">
+  <div class="section-label">What's the Value of This Dataset?</div>
+  <div style="background: var(--dark); border: 1px solid var(--border); padding: 28px 32px; position: relative; overflow: hidden;">
+    <!-- subtle background glow -->
+    <div style="position:absolute; bottom:-40px; right:-40px; width:220px; height:220px; border-radius:50%; background: radial-gradient(circle, rgba(192,57,43,0.08) 0%, transparent 70%); pointer-events:none;"></div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start;">
+      <!-- Left: main text -->
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--white); line-height:1.2; margin-bottom:14px;">
+          One Feed. Every Event.<br><span style="color:var(--red);">No Assembly Required.</span>
+        </div>
+        <div style="font-size:12.5px; color:var(--text-light); line-height:1.7;">
+          Much of this information already exists across ch-aviation's <strong style="color:var(--white);">Aircraft</strong> and <strong style="color:var(--white);">History</strong> datasets — but accessing it has always meant querying multiple sources, joining tables, and reconstructing timelines manually.
+        </div>
+        <div style="font-size:12.5px; color:var(--text-light); line-height:1.7; margin-top:10px;">
+          The Aircraft Events dataset changes that. It delivers <strong style="color:var(--white);">every lifecycle event, for every aircraft, in a single structured feed</strong> — regardless of whether you subscribe to Aircraft or History data. No cross-referencing. No data engineering overhead. Just a clean, chronological record ready to plug directly into your models and tools.
+        </div>
+      </div>
+
+      <!-- Right: comparison cards -->
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="background:var(--mid); border:1px solid var(--border); padding:14px 18px; border-left: 3px solid var(--text-muted);">
+          <div style="font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:6px;">Without This Dataset</div>
+          <div style="font-size:11.5px; color:var(--text-muted); line-height:1.6;">Multiple data sources · Manual joins · Fragmented timelines · Engineering overhead · Gaps between Aircraft & History data</div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:18px; padding: 2px 0;">↓</div>
+        <div style="background:rgba(192,57,43,0.07); border:1px solid rgba(192,57,43,0.3); padding:14px 18px; border-left: 3px solid var(--red);">
+          <div style="font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--red); margin-bottom:6px;">With Aircraft Events Feed</div>
+          <div style="font-size:11.5px; color:var(--text-light); line-height:1.6;">Single structured feed · All events unified · Complete aircraft story · Weekly updates · Works standalone or alongside existing data</div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left"><span>ch-aviation</span> · Aircraft Events Dataset</div>
+  <div class="footer-right">ch-aviation.com</div>
+</div>
+
+</body>
+</html>
